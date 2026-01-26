@@ -41,27 +41,27 @@ export default function SettingsScreen({ navigation }: Props) {
   const isSmall = height < 700 || width < 360;
   const isTiny = height < 640 || width < 350;
 
-  const logoW = clamp(width * (isTiny ? 0.56 : isSmall ? 0.60 : 0.64), 190, 340);
+  const logoW = clamp(width * (isTiny ? 0.56 : isSmall ? 0.6 : 0.64), 190, 340);
   const logoH = Math.round(logoW * 0.75);
 
   const frameW = clamp(width * 0.94, 320, 520);
-  const frameRatio = isTiny ? 0.90 : isSmall ? 0.94 : 0.98;
+  const frameRatio = isTiny ? 0.9 : isSmall ? 0.94 : 0.98;
   const frameH = Math.round(frameW * frameRatio);
 
   const aboutW = clamp(width * 0.94, 320, 560);
   const aboutH = clamp(
     Math.round(aboutW * (isTiny ? 1.22 : isSmall ? 1.18 : 1.14)),
-    Math.round(height * 0.60),
+    Math.round(height * 0.6),
     Math.round(height * 0.76)
   );
 
-  const INNER_PAD = isTiny ? 16 : 20; 
+  const INNER_PAD = isTiny ? 16 : 20;
   const FRAME_INSET = isTiny ? 52 : isSmall ? 58 : 64;
 
   const menuBtnW = clamp(width * 0.72, 260, 420);
   const menuBtnH = Math.round(menuBtnW * (isTiny ? 0.24 : 0.22));
 
-  const [sounds, setSounds] = useState(true);
+  const [notifications, setNotifications] = useState(true);
   const [vibration, setVibration] = useState(true);
   const [aboutOpen, setAboutOpen] = useState(false);
 
@@ -118,10 +118,10 @@ Earn coins for correct answers, unlock new animal skins, and collect achievement
                   <View style={{ height: isTiny ? 14 : isSmall ? 18 : 22 }} />
 
                   <View style={styles.row}>
-                    <Text style={[styles.label, { fontSize: isTiny ? 14 : 16 }]}>Sounds</Text>
+                    <Text style={[styles.label, { fontSize: isTiny ? 14 : 16 }]}>Notifications</Text>
                     <Switch
-                      value={sounds}
-                      onValueChange={setSounds}
+                      value={notifications}
+                      onValueChange={setNotifications}
                       trackColor={{
                         false: 'rgba(255,255,255,0.18)',
                         true: 'rgba(255,180,60,0.55)',
@@ -173,7 +173,9 @@ Earn coins for correct answers, unlock new animal skins, and collect achievement
 
             <Pressable
               onPress={() => navigation.navigate('Menu')}
-              style={({ pressed }) => [{ marginTop: isTiny ? 14 : 16, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
+              style={({ pressed }) => [
+                { marginTop: isTiny ? 14 : 16, transform: [{ scale: pressed ? 0.985 : 1 }] },
+              ]}
               accessibilityRole="button"
             >
               <ImageBackground
@@ -189,7 +191,6 @@ Earn coins for correct answers, unlock new animal skins, and collect achievement
 
         <Modal visible={aboutOpen} transparent animationType="fade" onRequestClose={() => setAboutOpen(false)}>
           <View style={styles.modalOverlay}>
-     
             <View style={{ transform: [{ translateY: -30 }] }}>
               <View style={{ width: aboutW, height: aboutH }}>
                 <ImageBackground source={ABOUT_FRAME} resizeMode="contain" style={styles.frameBg}>
@@ -239,7 +240,11 @@ Earn coins for correct answers, unlock new animal skins, and collect achievement
                   navigation.navigate('Menu');
                 }}
                 style={({ pressed }) => [
-                  { marginTop: isTiny ? 14 : 16, alignSelf: 'center', transform: [{ scale: pressed ? 0.985 : 1 }] },
+                  {
+                    marginTop: isTiny ? 14 : 16,
+                    alignSelf: 'center',
+                    transform: [{ scale: pressed ? 0.985 : 1 }],
+                  },
                 ]}
                 accessibilityRole="button"
               >

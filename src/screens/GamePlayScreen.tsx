@@ -19,26 +19,27 @@ import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GamePlay'>;
 
-const BG = require('../assets/background2.png');
+const BACKGROUND_IMAGE = require('../assets/background2.png');
 
-const ICON_TICKET = require('../assets/icon_coin.png');
+const ICON_COIN = require('../assets/icon_coin.png');
 const ICON_HEART = require('../assets/heart_icon.png');
-const BTN_CONTAINER = require('../assets/button_container.png');
-const CAT_FOREST = require('../assets/cat_forest.png');
-const CAT_GRASS = require('../assets/cat_grass.png');
-const CAT_COLD = require('../assets/cat_cold.png');
-const CAT_COLDBLOOD = require('../assets/cat_coldblood.png');
-const CAT_NIGHT = require('../assets/cat_night.png');
-const CAT_DESERT = require('../assets/cat_desert.png');
-const CAT_WETLAND = require('../assets/cat_wetland.png');
-const CAT_MOUNTAIN = require('../assets/cat_mountain.png');
-const CAT_OCEAN = require('../assets/cat_ocean.png');
-const CAT_INSECTS = require('../assets/cat_insects.png');
+const BUTTON_CONTAINER_IMAGE = require('../assets/button_container.png');
 
-const SKIN_BUFFALO = require('../assets/skin_buffalo_player.png');
-const SKIN_DEER = require('../assets/skin_deer_player.png');
-const SKIN_LYNX = require('../assets/skin_lynx_player.png');
-const SKIN_WOLF = require('../assets/skin_wolf_player.png');
+const CATEGORY_FOREST_IMAGE = require('../assets/cat_forest.png');
+const CATEGORY_GRASS_IMAGE = require('../assets/cat_grass.png');
+const CATEGORY_COLD_IMAGE = require('../assets/cat_cold.png');
+const CATEGORY_COLDBLOOD_IMAGE = require('../assets/cat_coldblood.png');
+const CATEGORY_NIGHT_IMAGE = require('../assets/cat_night.png');
+const CATEGORY_DESERT_IMAGE = require('../assets/cat_desert.png');
+const CATEGORY_WETLAND_IMAGE = require('../assets/cat_wetland.png');
+const CATEGORY_MOUNTAIN_IMAGE = require('../assets/cat_mountain.png');
+const CATEGORY_OCEAN_IMAGE = require('../assets/cat_ocean.png');
+const CATEGORY_INSECTS_IMAGE = require('../assets/cat_insects.png');
+
+const PLAYER_SKIN_BUFFALO_IMAGE = require('../assets/skin_buffalo_player.png');
+const PLAYER_SKIN_DEER_IMAGE = require('../assets/skin_deer_player.png');
+const PLAYER_SKIN_LYNX_IMAGE = require('../assets/skin_lynx_player.png');
+const PLAYER_SKIN_WOLF_IMAGE = require('../assets/skin_wolf_player.png');
 
 type SkinId = 'buffalo' | 'deer' | 'lynx' | 'wolf';
 
@@ -61,88 +62,130 @@ type StatementItem = {
   isTrue: boolean;
 };
 
-type AchId = 'first_steps' | 'true_streak' | 'survivor' | 'champion';
+type AchievementId = 'first_steps' | 'true_streak' | 'survivor' | 'champion';
 
-const KEY_COINS = 'BWFK_COINS';
-const KEY_ACTIVE = 'BWFK_ACTIVE_SKIN';
-const KEY_ACH = 'BWFK_ACHIEVEMENTS'; 
+const STORAGE_KEY_COINS = 'BWFK_COINS';
+const STORAGE_KEY_ACTIVE_SKIN = 'BWFK_ACTIVE_SKIN';
+const STORAGE_KEY_ACHIEVEMENTS = 'BWFK_ACHIEVEMENTS';
 
-function clamp(value: number, min: number, max: number) {
+function clampNumber(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-function pickRandomN<T>(arr: T[], n: number) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
+function pickRandomItems<T>(array: T[], count: number) {
+  const copy = [...array];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    const temporary = copy[index];
+    copy[index] = copy[randomIndex];
+    copy[randomIndex] = temporary;
   }
-  return copy.slice(0, n);
+  return copy.slice(0, count);
 }
 
-const ACH_DEFAULT: Record<AchId, boolean> = {
+const DEFAULT_ACHIEVEMENTS: Record<AchievementId, boolean> = {
   first_steps: false,
   true_streak: false,
   survivor: false,
   champion: false,
 };
 
-async function readAchMap(): Promise<Record<AchId, boolean>> {
+async function readAchievements(): Promise<Record<AchievementId, boolean>> {
   try {
-    const s = await AsyncStorage.getItem(KEY_ACH);
-    if (!s) return { ...ACH_DEFAULT };
-    const p = JSON.parse(s) as Partial<Record<AchId, boolean>>;
+    const stored = await AsyncStorage.getItem(STORAGE_KEY_ACHIEVEMENTS);
+    if (!stored) return { ...DEFAULT_ACHIEVEMENTS };
+    const parsed = JSON.parse(stored) as Partial<Record<AchievementId, boolean>>;
     return {
-      first_steps: !!p.first_steps,
-      true_streak: !!p.true_streak,
-      survivor: !!p.survivor,
-      champion: !!p.champion,
+      first_steps: !!parsed.first_steps,
+      true_streak: !!parsed.true_streak,
+      survivor: !!parsed.survivor,
+      champion: !!parsed.champion,
     };
   } catch {
-    return { ...ACH_DEFAULT };
+    return { ...DEFAULT_ACHIEVEMENTS };
   }
 }
 
-async function writeAchMap(next: Record<AchId, boolean>) {
+async function writeAchievements(next: Record<AchievementId, boolean>) {
   try {
-    await AsyncStorage.setItem(KEY_ACH, JSON.stringify(next));
+    await AsyncStorage.setItem(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(next));
   } catch {}
+}
+
+function AnswerButton(props: {
+  label: string;
+  state: 'idle' | 'correct' | 'wrong';
+  disabled: boolean;
+  width: number;
+  height: number;
+  onPress: () => void;
+  isTiny: boolean;
+}) {
+  const { label, state, disabled, width, height, onPress, isTiny } = props;
+
+  const backgroundColor =
+    state === 'correct'
+      ? 'rgba(40,190,90,0.95)'
+      : state === 'wrong'
+      ? 'rgba(220,60,60,0.95)'
+      : 'rgba(190,140,255,0.92)';
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        {
+          width,
+          height,
+          borderRadius: 14,
+          backgroundColor,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: disabled ? 0.92 : pressed ? 0.88 : 1,
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+        },
+      ]}
+    >
+      <Text style={{ color: '#1A0F00', fontWeight: '900', fontSize: isTiny ? 16 : 18 }}>{label}</Text>
+    </Pressable>
+  );
 }
 
 export default function GamePlayScreen({ navigation }: Props) {
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const isSmall = height < 720 || width < 360;
-  const isTiny = height < 660 || width < 350;
-  const categoryImage = useMemo<Record<CategoryId, any>>(
+  const safeAreaInsets = useSafeAreaInsets();
+
+  const isSmallDevice = height < 720 || width < 360;
+  const isTinyDevice = height < 660 || width < 350;
+
+  const categoryImageMap = useMemo<Record<CategoryId, any>>(
     () => ({
-      forest: CAT_FOREST,
-      grass: CAT_GRASS,
-      cold: CAT_COLD,
-      coldblood: CAT_COLDBLOOD,
-      night: CAT_NIGHT,
-      desert: CAT_DESERT,
-      wetland: CAT_WETLAND,
-      mountain: CAT_MOUNTAIN,
-      ocean: CAT_OCEAN,
-      insects: CAT_INSECTS,
+      forest: CATEGORY_FOREST_IMAGE,
+      grass: CATEGORY_GRASS_IMAGE,
+      cold: CATEGORY_COLD_IMAGE,
+      coldblood: CATEGORY_COLDBLOOD_IMAGE,
+      night: CATEGORY_NIGHT_IMAGE,
+      desert: CATEGORY_DESERT_IMAGE,
+      wetland: CATEGORY_WETLAND_IMAGE,
+      mountain: CATEGORY_MOUNTAIN_IMAGE,
+      ocean: CATEGORY_OCEAN_IMAGE,
+      insects: CATEGORY_INSECTS_IMAGE,
     }),
     []
   );
 
-  const skinMeta = useMemo<Record<SkinId, { lives: number; bonus: number; img: any }>>(
+  const skinMetaMap = useMemo<Record<SkinId, { lives: number; bonus: number; img: any }>>(
     () => ({
-      buffalo: { lives: 2, bonus: 5, img: SKIN_BUFFALO },
-      deer: { lives: 4, bonus: 10, img: SKIN_DEER },
-      lynx: { lives: 3, bonus: 15, img: SKIN_LYNX },
-      wolf: { lives: 5, bonus: 20, img: SKIN_WOLF },
+      buffalo: { lives: 2, bonus: 5, img: PLAYER_SKIN_BUFFALO_IMAGE },
+      deer: { lives: 4, bonus: 10, img: PLAYER_SKIN_DEER_IMAGE },
+      lynx: { lives: 3, bonus: 15, img: PLAYER_SKIN_LYNX_IMAGE },
+      wolf: { lives: 5, bonus: 20, img: PLAYER_SKIN_WOLF_IMAGE },
     }),
     []
   );
 
-  const STATEMENTS: StatementItem[] = useMemo(
+  const statements: StatementItem[] = useMemo(
     () => [
       { id: 'forest_1', categoryId: 'forest', text: 'Many forest animals use camouflage to blend into trees and shadows.', isTrue: true },
       { id: 'forest_2', categoryId: 'forest', text: 'Forest animals often rely on hearing and smell more than sight to stay safe.', isTrue: true },
@@ -261,7 +304,7 @@ export default function GamePlayScreen({ navigation }: Props) {
   const [activeSkin, setActiveSkin] = useState<SkinId>('buffalo');
 
   const [round, setRound] = useState<StatementItem[]>([]);
-  const [qIndex, setQIndex] = useState<number>(0);
+  const [questionIndex, setQuestionIndex] = useState<number>(0);
 
   const [lives, setLives] = useState<number>(2);
   const [correctCount, setCorrectCount] = useState<number>(0);
@@ -269,67 +312,67 @@ export default function GamePlayScreen({ navigation }: Props) {
   const [streak, setStreak] = useState<number>(0);
   const [bestStreak, setBestStreak] = useState<number>(0);
 
-  const [locked, setLocked] = useState<boolean>(false);
-  const [selected, setSelected] = useState<null | boolean>(null);
+  const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<null | boolean>(null);
 
-  const [exitOpen, setExitOpen] = useState<boolean>(false);
-  const [resultOpen, setResultOpen] = useState<null | 'win' | 'lose'>(null);
+  const [isExitModalOpen, setIsExitModalOpen] = useState<boolean>(false);
+  const [resultModalState, setResultModalState] = useState<null | 'win' | 'lose'>(null);
 
   const finishedRef = useRef(false);
 
-  const fade = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(10)).current;
+  const fadeAnimation = useRef(new Animated.Value(0)).current;
+  const slideAnimation = useRef(new Animated.Value(10)).current;
 
-  const playEnter = useCallback(() => {
-    fade.setValue(0);
-    slide.setValue(10);
+  const playEnterAnimation = useCallback(() => {
+    fadeAnimation.setValue(0);
+    slideAnimation.setValue(10);
     Animated.parallel([
-      Animated.timing(fade, {
+      Animated.timing(fadeAnimation, {
         toValue: 1,
         duration: 220,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      Animated.timing(slide, {
+      Animated.timing(slideAnimation, {
         toValue: 0,
         duration: 220,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]).start();
-  }, [fade, slide]);
+  }, [fadeAnimation, slideAnimation]);
 
-  const topOffset = Math.max(insets.top, 0) + (isTiny ? 2 : 8);
-  const panelPadH = isTiny ? 10 : 14;
+  const topOffset = Math.max(safeAreaInsets.top, 0) + (isTinyDevice ? 2 : 8);
+  const panelHorizontalPadding = isTinyDevice ? 10 : 14;
 
-  const catW = clamp(width * (isTiny ? 0.20 : 0.22), isTiny ? 62 : 70, 110);
-  const catH = Math.round(catW * 0.9);
+  const categoryImageWidth = clampNumber(width * (isTinyDevice ? 0.2 : 0.22), isTinyDevice ? 62 : 70, 110);
+  const categoryImageHeight = Math.round(categoryImageWidth * 0.9);
 
-  const cardW = clamp(width * 0.92, 300, 560);
-  const questionMinH = isTiny ? 110 : isSmall ? 130 : 160;
+  const cardWidth = clampNumber(width * 0.92, 300, 560);
+  const questionMinimumHeight = isTinyDevice ? 110 : isSmallDevice ? 130 : 160;
 
-  const skinW = clamp(width * (isTiny ? 0.20 : 0.22), 70, 110);
-  const skinH = Math.round(skinW * 1.15);
+  const skinImageWidth = clampNumber(width * (isTinyDevice ? 0.2 : 0.22), 70, 110);
+  const skinImageHeight = Math.round(skinImageWidth * 1.15);
 
-  const answerBtnW = clamp(width * 0.42, 145, 230);
-  const answerBtnH = Math.round(answerBtnW * (isTiny ? 0.34 : 0.38));
+  const answerButtonWidth = clampNumber(width * 0.42, 145, 230);
+  const answerButtonHeight = Math.round(answerButtonWidth * (isTinyDevice ? 0.34 : 0.38));
 
-  const resultBtnW = clamp(width * 0.52, isTiny ? 170 : 190, 260);
-  const resultBtnH = Math.round(resultBtnW * 0.34);
+  const resultButtonWidth = clampNumber(width * 0.52, isTinyDevice ? 170 : 190, 260);
+  const resultButtonHeight = Math.round(resultButtonWidth * 0.34);
 
-  const modalW = clamp(width * 0.88, 290, 460);
+  const modalWidth = clampNumber(width * 0.88, 290, 460);
 
   const persistCoins = useCallback(async (nextCoins: number) => {
     try {
-      await AsyncStorage.setItem(KEY_COINS, String(nextCoins));
+      await AsyncStorage.setItem(STORAGE_KEY_COINS, String(nextCoins));
     } catch {}
   }, []);
 
   const readCoins = useCallback(async () => {
     try {
-      const cStr = await AsyncStorage.getItem(KEY_COINS);
-      const c = cStr ? Number(cStr) : 0;
-      return Number.isFinite(c) ? c : 0;
+      const stored = await AsyncStorage.getItem(STORAGE_KEY_COINS);
+      const value = stored ? Number(stored) : 0;
+      return Number.isFinite(value) ? value : 0;
     } catch {
       return 0;
     }
@@ -337,9 +380,9 @@ export default function GamePlayScreen({ navigation }: Props) {
 
   const readActiveSkin = useCallback(async () => {
     try {
-      const sStr = await AsyncStorage.getItem(KEY_ACTIVE);
-      const s = (sStr as SkinId) || 'buffalo';
-      return s;
+      const stored = await AsyncStorage.getItem(STORAGE_KEY_ACTIVE_SKIN);
+      const skin = (stored as SkinId) || 'buffalo';
+      return skin;
     } catch {
       return 'buffalo' as SkinId;
     }
@@ -347,89 +390,26 @@ export default function GamePlayScreen({ navigation }: Props) {
 
   const unlockAchievements = useCallback(
     async (finalResult: 'win' | 'lose', finalCorrect: number, finalLives: number, roundBestStreak: number) => {
-      const currentAch = await readAchMap();
-      const nextAch = { ...currentAch };
+      const currentAchievements = await readAchievements();
+      const nextAchievements = { ...currentAchievements };
 
-      if (finalCorrect >= 1) nextAch.first_steps = true;
-      if (roundBestStreak >= 5) nextAch.true_streak = true;
-      if (finalResult === 'win' && finalLives === 1) nextAch.survivor = true;
-      if (finalResult === 'win' && finalCorrect >= 10) nextAch.champion = true;
+      if (finalCorrect >= 1) nextAchievements.first_steps = true;
+      if (roundBestStreak >= 5) nextAchievements.true_streak = true;
+      if (finalResult === 'win' && finalLives === 1) nextAchievements.survivor = true;
+      if (finalResult === 'win' && finalCorrect >= 10) nextAchievements.champion = true;
+
       const changed =
-        nextAch.first_steps !== currentAch.first_steps ||
-        nextAch.true_streak !== currentAch.true_streak ||
-        nextAch.survivor !== currentAch.survivor ||
-        nextAch.champion !== currentAch.champion;
+        nextAchievements.first_steps !== currentAchievements.first_steps ||
+        nextAchievements.true_streak !== currentAchievements.true_streak ||
+        nextAchievements.survivor !== currentAchievements.survivor ||
+        nextAchievements.champion !== currentAchievements.champion;
 
       if (changed) {
-        await writeAchMap(nextAch);
+        await writeAchievements(nextAchievements);
       }
     },
     []
   );
-
-  const startNewRound = useCallback(
-    async (skinOverride?: SkinId) => {
-      const skinId = skinOverride ?? activeSkin;
-      const meta = skinMeta[skinId];
-
-      finishedRef.current = false;
-
-      setLives(meta.lives);
-      setCorrectCount(0);
-      setQIndex(0);
-      setSelected(null);
-      setLocked(false);
-      setResultOpen(null);
-
-      setStreak(0);
-      setBestStreak(0);
-
-      const picked = pickRandomN(STATEMENTS, 10);
-      setRound(picked);
-
-      playEnter();
-    },
-    [STATEMENTS, activeSkin, playEnter, skinMeta]
-  );
-
-  useEffect(() => {
-    (async () => {
-      const c = await readCoins();
-      const s = await readActiveSkin();
-
-      setCoins(c);
-      setActiveSkin(s);
-
-      await startNewRound(s);
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (round.length > 0) {
-      playEnter();
-    }
-  }, [qIndex, round.length, playEnter]);
-
-  const current = round[qIndex];
-
-  const trueIsCorrect = current ? current.isTrue === true : false;
-  const falseIsCorrect = current ? current.isTrue === false : false;
-
-  const trueState = useMemo(() => {
-    if (selected === null) return 'idle';
-    if (selected === true && trueIsCorrect) return 'correct';
-    if (selected === true && !trueIsCorrect) return 'wrong';
-    if (selected === false && trueIsCorrect) return 'correct';
-    return 'idle';
-  }, [selected, trueIsCorrect]);
-
-  const falseState = useMemo(() => {
-    if (selected === null) return 'idle';
-    if (selected === false && falseIsCorrect) return 'correct';
-    if (selected === false && !falseIsCorrect) return 'wrong';
-    if (selected === true && falseIsCorrect) return 'correct';
-    return 'idle';
-  }, [selected, falseIsCorrect]);
 
   const finishLose = useCallback(async () => {
     if (finishedRef.current) return;
@@ -442,13 +422,14 @@ export default function GamePlayScreen({ navigation }: Props) {
     await persistCoins(nextCoins);
     await unlockAchievements('lose', correctCount, lives, bestStreak);
 
-    setResultOpen('lose');
+    setResultModalState('lose');
   }, [bestStreak, coins, correctCount, lives, persistCoins, unlockAchievements]);
 
   const finishWin = useCallback(async () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    const skinBonus = skinMeta[activeSkin].bonus;
+
+    const skinBonus = skinMetaMap[activeSkin].bonus;
     const reward = correctCount + skinBonus;
     const nextCoins = coins + reward;
 
@@ -456,8 +437,72 @@ export default function GamePlayScreen({ navigation }: Props) {
     await persistCoins(nextCoins);
     await unlockAchievements('win', correctCount, lives, bestStreak);
 
-    setResultOpen('win');
-  }, [activeSkin, bestStreak, coins, correctCount, lives, persistCoins, skinMeta, unlockAchievements]);
+    setResultModalState('win');
+  }, [activeSkin, bestStreak, coins, correctCount, lives, persistCoins, skinMetaMap, unlockAchievements]);
+
+  const startNewRound = useCallback(
+    async (skinOverride?: SkinId) => {
+      const skinId = skinOverride ?? activeSkin;
+      const skinMeta = skinMetaMap[skinId];
+
+      finishedRef.current = false;
+
+      setLives(skinMeta.lives);
+      setCorrectCount(0);
+      setQuestionIndex(0);
+      setSelectedAnswer(null);
+      setIsLocked(false);
+      setResultModalState(null);
+
+      setStreak(0);
+      setBestStreak(0);
+
+      const picked = pickRandomItems(statements, 10);
+      setRound(picked);
+
+      playEnterAnimation();
+    },
+    [activeSkin, playEnterAnimation, skinMetaMap, statements]
+  );
+
+  useEffect(() => {
+    (async () => {
+      const loadedCoins = await readCoins();
+      const loadedSkin = await readActiveSkin();
+
+      setCoins(loadedCoins);
+      setActiveSkin(loadedSkin);
+
+      await startNewRound(loadedSkin);
+    })();
+  }, [readCoins, readActiveSkin, startNewRound]);
+
+  useEffect(() => {
+    if (round.length > 0) {
+      playEnterAnimation();
+    }
+  }, [questionIndex, round.length, playEnterAnimation]);
+
+  const currentStatement = round[questionIndex];
+
+  const trueIsCorrect = currentStatement ? currentStatement.isTrue === true : false;
+  const falseIsCorrect = currentStatement ? currentStatement.isTrue === false : false;
+
+  const trueButtonState = useMemo(() => {
+    if (selectedAnswer === null) return 'idle';
+    if (selectedAnswer === true && trueIsCorrect) return 'correct';
+    if (selectedAnswer === true && !trueIsCorrect) return 'wrong';
+    if (selectedAnswer === false && trueIsCorrect) return 'correct';
+    return 'idle';
+  }, [selectedAnswer, trueIsCorrect]);
+
+  const falseButtonState = useMemo(() => {
+    if (selectedAnswer === null) return 'idle';
+    if (selectedAnswer === false && falseIsCorrect) return 'correct';
+    if (selectedAnswer === false && !falseIsCorrect) return 'wrong';
+    if (selectedAnswer === true && falseIsCorrect) return 'correct';
+    return 'idle';
+  }, [selectedAnswer, falseIsCorrect]);
 
   const goNextQuestionOrFinish = useCallback(async () => {
     if (lives <= 0) {
@@ -465,90 +510,106 @@ export default function GamePlayScreen({ navigation }: Props) {
       return;
     }
 
-    if (qIndex >= 9) {
+    if (questionIndex >= 9) {
       await finishWin();
       return;
     }
 
-    setQIndex((prev) => prev + 1);
-    setSelected(null);
-    setLocked(false);
-  }, [finishLose, finishWin, lives, qIndex]);
+    setQuestionIndex((prev) => prev + 1);
+    setSelectedAnswer(null);
+    setIsLocked(false);
+  }, [finishLose, finishWin, lives, questionIndex]);
 
   const onAnswer = useCallback(
     (answer: boolean) => {
-      if (!current) return;
-      if (locked) return;
+      if (!currentStatement) return;
+      if (isLocked) return;
+      if (finishedRef.current) return;
 
-      setLocked(true);
-      setSelected(answer);
+      setIsLocked(true);
+      setSelectedAnswer(answer);
 
-      const isCorrect = answer === current.isTrue;
+      const isCorrect = answer === currentStatement.isTrue;
 
       if (isCorrect) {
         setCorrectCount((prev) => prev + 1);
 
         setStreak((prev) => {
           const next = prev + 1;
-          setBestStreak((b) => (next > b ? next : b));
+          setBestStreak((best) => (next > best ? next : best));
           return next;
         });
-      } else {
-        setLives((prev) => Math.max(0, prev - 1));
-        setStreak(0);
+
+        setTimeout(() => {
+          goNextQuestionOrFinish();
+        }, 520);
+
+        return;
       }
+
+      let nextLives = lives - 1;
+      if (nextLives < 0) nextLives = 0;
+
+      setLives(nextLives);
+      setStreak(0);
+
+      if (nextLives <= 0) {
+        finishLose();
+        return;
+      }
+
       setTimeout(() => {
         goNextQuestionOrFinish();
       }, 520);
     },
-    [current, locked, goNextQuestionOrFinish]
+    [currentStatement, finishLose, goNextQuestionOrFinish, isLocked, lives]
   );
 
   const onBackPress = useCallback(() => {
-    setExitOpen(true);
+    setIsExitModalOpen(true);
   }, []);
 
   const exitToMenu = useCallback(() => {
-    setExitOpen(false);
+    setIsExitModalOpen(false);
     navigation.navigate('Menu');
   }, [navigation]);
 
   const onRestart = useCallback(async () => {
-    const c = await readCoins();
-    setCoins(c);
+    const loadedCoins = await readCoins();
+    setCoins(loadedCoins);
     await startNewRound();
   }, [readCoins, startNewRound]);
 
   const onMenuFromResult = useCallback(async () => {
-    setResultOpen(null);
+    setResultModalState(null);
     navigation.navigate('Menu');
   }, [navigation]);
 
-  const maxLives = skinMeta[activeSkin].lives;
-  const skinImg = skinMeta[activeSkin].img;
+  const maxLives = skinMetaMap[activeSkin].lives;
+  const skinImage = skinMetaMap[activeSkin].img;
 
-  const categoryImg = current ? categoryImage[current.categoryId] : null;
+  const categoryImage = currentStatement ? categoryImageMap[currentStatement.categoryId] : null;
 
-  const questionFontSize = isTiny ? 15 : isSmall ? 16 : 18;
-  const questionLineHeight = isTiny ? 20 : isSmall ? 22 : 24;
+  const questionFontSize = isTinyDevice ? 15 : isSmallDevice ? 16 : 18;
+  const questionLineHeight = isTinyDevice ? 20 : isSmallDevice ? 22 : 24;
 
   return (
-    <ImageBackground source={BG} style={styles.bg} resizeMode="cover">
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={[styles.topBar, { paddingTop: topOffset, paddingHorizontal: panelPadH }]}>
+    <ImageBackground source={BACKGROUND_IMAGE} style={styles.background} resizeMode="cover">
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <View style={[styles.topBar, { paddingTop: topOffset, paddingHorizontal: panelHorizontalPadding }]}>
           <View style={styles.livesRow}>
-            {Array.from({ length: maxLives }).map((_, i) => {
-              const alive = i < lives;
+            {Array.from({ length: maxLives }).map((_, index) => {
+              const alive = index < lives;
               return (
                 <Image
-                  key={`life_${i}`}
+                  key={`life_${index}`}
                   source={ICON_HEART}
                   style={[
                     styles.heart,
                     {
                       opacity: alive ? 1 : 0.18,
-                      width: isTiny ? 20 : 22,
-                      height: isTiny ? 20 : 22,
+                      width: isTinyDevice ? 20 : 22,
+                      height: isTinyDevice ? 20 : 22,
                     },
                   ]}
                   resizeMode="contain"
@@ -559,15 +620,15 @@ export default function GamePlayScreen({ navigation }: Props) {
 
           <View style={styles.coinsRow}>
             <Image
-              source={ICON_TICKET}
-              style={{ width: isTiny ? 22 : 24, height: isTiny ? 22 : 24 }}
+              source={ICON_COIN}
+              style={{ width: isTinyDevice ? 22 : 24, height: isTinyDevice ? 22 : 24 }}
               resizeMode="contain"
             />
-            <Text style={[styles.coinText, { fontSize: isTiny ? 16 : 18 }]}>x {coins}</Text>
+            <Text style={[styles.coinText, { fontSize: isTinyDevice ? 16 : 18 }]}>x {coins}</Text>
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: panelPadH, marginTop: isTiny ? 6 : 8 }}>
+        <View style={{ paddingHorizontal: panelHorizontalPadding, marginTop: isTinyDevice ? 6 : 8 }}>
           <Pressable
             onPress={onBackPress}
             style={({ pressed }) => [
@@ -577,126 +638,173 @@ export default function GamePlayScreen({ navigation }: Props) {
               },
             ]}
           >
-            <Text style={[styles.backText, { fontSize: isTiny ? 13 : 14 }]}>Back to menu</Text>
+            <Text style={[styles.backText, { fontSize: isTinyDevice ? 13 : 14 }]}>Back to menu</Text>
           </Pressable>
         </View>
 
         <View style={styles.center}>
-          <Animated.View style={{ opacity: fade, transform: [{ translateY: slide }] }}>
-            {categoryImg ? (
-              <View style={{ alignItems: 'center', marginBottom: isTiny ? 6 : 10 }}>
-                <Image source={categoryImg} style={{ width: catW, height: catH }} resizeMode="contain" />
+          <Animated.View style={{ opacity: fadeAnimation, transform: [{ translateY: slideAnimation }] }}>
+            {categoryImage ? (
+              <View style={{ alignItems: 'center', marginBottom: isTinyDevice ? 6 : 10 }}>
+                <Image
+                  source={categoryImage}
+                  style={{ width: categoryImageWidth, height: categoryImageHeight }}
+                  resizeMode="contain"
+                />
               </View>
             ) : null}
 
-            <View style={[styles.questionCard, { width: cardW, minHeight: questionMinH, paddingVertical: isTiny ? 10 : 12 }]}>
-              <Text style={[styles.progress, { fontSize: isTiny ? 11 : 13 }]}>{qIndex + 1}/10</Text>
+            <View
+              style={[
+                styles.questionCard,
+                {
+                  width: cardWidth,
+                  minHeight: questionMinimumHeight,
+                  paddingVertical: isTinyDevice ? 10 : 12,
+                },
+              ]}
+            >
+              <Text style={[styles.progress, { fontSize: isTinyDevice ? 11 : 13 }]}>{questionIndex + 1}/10</Text>
 
               <Text style={[styles.questionText, { fontSize: questionFontSize, lineHeight: questionLineHeight }]}>
-                {current?.text ?? 'Loading...'}
+                {currentStatement?.text ?? 'Loading...'}
               </Text>
             </View>
           </Animated.View>
 
-          <View style={{ height: isTiny ? 8 : 14 }} />
+          <View style={{ height: isTinyDevice ? 8 : 14 }} />
 
-          <Image source={skinImg} style={{ width: skinW, height: skinH }} resizeMode="contain" />
+          <Image source={skinImage} style={{ width: skinImageWidth, height: skinImageHeight }} resizeMode="contain" />
 
-          <View style={{ height: isTiny ? 8 : 14 }} />
+          <View style={{ height: isTinyDevice ? 8 : 14 }} />
 
-          <View style={[styles.answersRow, { gap: isTiny ? 10 : 14 }]}>
+          <View style={[styles.answersRow, { gap: isTinyDevice ? 10 : 14 }]}>
             <AnswerButton
               label="True"
-              state={trueState}
-              disabled={locked}
-              width={answerBtnW}
-              height={answerBtnH}
+              state={trueButtonState}
+              disabled={isLocked || resultModalState !== null}
+              width={answerButtonWidth}
+              height={answerButtonHeight}
               onPress={() => onAnswer(true)}
-              isTiny={isTiny}
+              isTiny={isTinyDevice}
             />
             <AnswerButton
               label="False"
-              state={falseState}
-              disabled={locked}
-              width={answerBtnW}
-              height={answerBtnH}
+              state={falseButtonState}
+              disabled={isLocked || resultModalState !== null}
+              width={answerButtonWidth}
+              height={answerButtonHeight}
               onPress={() => onAnswer(false)}
-              isTiny={isTiny}
+              isTiny={isTinyDevice}
             />
           </View>
         </View>
 
-        <Modal visible={exitOpen} transparent animationType="fade" onRequestClose={() => setExitOpen(false)}>
+        <Modal
+          visible={isExitModalOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setIsExitModalOpen(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.exitBox, { width: clamp(width * 0.86, 280, 420), padding: isTiny ? 14 : 16 }]}>
-              <Text style={[styles.exitTitle, { fontSize: isTiny ? 15 : 16 }]}>Are you sure you want to exit?</Text>
+            <View
+              style={[
+                styles.exitBox,
+                {
+                  width: clampNumber(width * 0.86, 280, 420),
+                  padding: isTinyDevice ? 14 : 16,
+                },
+              ]}
+            >
+              <Text style={[styles.exitTitle, { fontSize: isTinyDevice ? 15 : 16 }]}>
+                Are you sure you want to exit?
+              </Text>
 
-              <View style={{ height: isTiny ? 10 : 14 }} />
+              <View style={{ height: isTinyDevice ? 10 : 14 }} />
 
-              <View style={[styles.exitBtns, { gap: isTiny ? 10 : 12 }]}>
+              <View style={[styles.exitButtonsRow, { gap: isTinyDevice ? 10 : 12 }]}>
                 <Pressable
-                  onPress={() => setExitOpen(false)}
-                  style={({ pressed }) => [styles.exitBtn, { opacity: pressed ? 0.85 : 1, paddingVertical: isTiny ? 10 : 12 }]}
+                  onPress={() => setIsExitModalOpen(false)}
+                  style={({ pressed }) => [
+                    styles.exitButton,
+                    { opacity: pressed ? 0.85 : 1, paddingVertical: isTinyDevice ? 10 : 12 },
+                  ]}
                 >
-                  <Text style={styles.exitBtnText}>Cancel</Text>
+                  <Text style={styles.exitButtonText}>Cancel</Text>
                 </Pressable>
 
                 <Pressable
                   onPress={exitToMenu}
-                  style={({ pressed }) => [styles.exitBtnRed, { opacity: pressed ? 0.85 : 1, paddingVertical: isTiny ? 10 : 12 }]}
+                  style={({ pressed }) => [
+                    styles.exitButtonDanger,
+                    { opacity: pressed ? 0.85 : 1, paddingVertical: isTinyDevice ? 10 : 12 },
+                  ]}
                 >
-                  <Text style={styles.exitBtnText}>Exit</Text>
+                  <Text style={styles.exitButtonText}>Exit</Text>
                 </Pressable>
               </View>
             </View>
           </View>
         </Modal>
 
-        <Modal visible={resultOpen !== null} transparent animationType="fade" onRequestClose={() => {}}>
+        <Modal visible={resultModalState !== null} transparent animationType="fade" onRequestClose={() => {}}>
           <View style={styles.modalOverlay}>
-            <View style={[styles.resultBox, { width: modalW, padding: isTiny ? 14 : 16 }]}>
-              {resultOpen === 'win' ? (
+            <View style={[styles.resultBox, { width: modalWidth, padding: isTinyDevice ? 14 : 16 }]}>
+              {resultModalState === 'win' ? (
                 <>
-                  <Text style={[styles.resultTitle, { fontSize: isTiny ? 17 : 18 }]}>You won this round!</Text>
-                  <Text style={[styles.resultSub, { fontSize: isTiny ? 13 : 14 }]}>Great focus. Keep going and boost your score!</Text>
+                  <Text style={[styles.resultTitle, { fontSize: isTinyDevice ? 17 : 18 }]}>You won this round!</Text>
+                  <Text style={[styles.resultSubtitle, { fontSize: isTinyDevice ? 13 : 14 }]}>
+                    Great focus. Keep going and boost your score!
+                  </Text>
 
-                  <View style={{ height: isTiny ? 10 : 12 }} />
+                  <View style={{ height: isTinyDevice ? 10 : 12 }} />
 
-                  <Text style={[styles.resultMeta, { fontSize: isTiny ? 13 : 14 }]}>
+                  <Text style={[styles.resultMeta, { fontSize: isTinyDevice ? 13 : 14 }]}>
                     Correct answers: <Text style={styles.resultMetaStrong}>{correctCount}</Text>
                   </Text>
-                  <Text style={[styles.resultMeta, { fontSize: isTiny ? 13 : 14 }]}>
-                    Skin bonus: <Text style={styles.resultMetaStrong}>+{skinMeta[activeSkin].bonus}</Text>
+                  <Text style={[styles.resultMeta, { fontSize: isTinyDevice ? 13 : 14 }]}>
+                    Skin bonus: <Text style={styles.resultMetaStrong}>+{skinMetaMap[activeSkin].bonus}</Text>
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text style={[styles.resultTitle, { fontSize: isTiny ? 17 : 18 }]}>You lost this round.</Text>
-                  <Text style={[styles.resultSub, { fontSize: isTiny ? 13 : 14 }]}>Try again and beat your score!</Text>
+                  <Text style={[styles.resultTitle, { fontSize: isTinyDevice ? 17 : 18 }]}>You lost this round.</Text>
+                  <Text style={[styles.resultSubtitle, { fontSize: isTinyDevice ? 13 : 14 }]}>
+                    Try again and beat your score!
+                  </Text>
 
-                  <View style={{ height: isTiny ? 10 : 12 }} />
+                  <View style={{ height: isTinyDevice ? 10 : 12 }} />
 
-                  <Text style={[styles.resultMeta, { fontSize: isTiny ? 13 : 14 }]}>
+                  <Text style={[styles.resultMeta, { fontSize: isTinyDevice ? 13 : 14 }]}>
                     Correct answers: <Text style={styles.resultMetaStrong}>{correctCount}</Text>
                   </Text>
                 </>
               )}
 
-              <View style={{ height: isTiny ? 14 : 18 }} />
+              <View style={{ height: isTinyDevice ? 14 : 18 }} />
 
               <Pressable onPress={onRestart} style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }]}>
-                <ImageBackground source={BTN_CONTAINER} resizeMode="contain" style={[styles.btnContainer, { width: resultBtnW, height: resultBtnH }]}>
-                  <View style={styles.btnCenterFill}>
-                    <Text style={[styles.btnText, { fontSize: isTiny ? 16 : 18 }]}>Restart</Text>
+                <ImageBackground
+                  source={BUTTON_CONTAINER_IMAGE}
+                  resizeMode="contain"
+                  style={[styles.resultButtonContainer, { width: resultButtonWidth, height: resultButtonHeight }]}
+                >
+                  <View style={styles.resultButtonCenterFill}>
+                    <Text style={[styles.resultButtonText, { fontSize: isTinyDevice ? 16 : 18 }]}>Restart</Text>
                   </View>
                 </ImageBackground>
               </Pressable>
 
-              <View style={{ height: isTiny ? 10 : 12 }} />
+              <View style={{ height: isTinyDevice ? 10 : 12 }} />
+
               <Pressable onPress={onMenuFromResult} style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }]}>
-                <ImageBackground source={BTN_CONTAINER} resizeMode="contain" style={[styles.btnContainer, { width: resultBtnW, height: resultBtnH }]}>
-                  <View style={styles.btnCenterFill}>
-                    <Text style={[styles.btnText, { fontSize: isTiny ? 16 : 18 }]}>Menu</Text>
+                <ImageBackground
+                  source={BUTTON_CONTAINER_IMAGE}
+                  resizeMode="contain"
+                  style={[styles.resultButtonContainer, { width: resultButtonWidth, height: resultButtonHeight }]}
+                >
+                  <View style={styles.resultButtonCenterFill}>
+                    <Text style={[styles.resultButtonText, { fontSize: isTinyDevice ? 16 : 18 }]}>Menu</Text>
                   </View>
                 </ImageBackground>
               </Pressable>
@@ -708,49 +816,9 @@ export default function GamePlayScreen({ navigation }: Props) {
   );
 }
 
-function AnswerButton(props: {
-  label: string;
-  state: 'idle' | 'correct' | 'wrong';
-  disabled: boolean;
-  width: number;
-  height: number;
-  onPress: () => void;
-  isTiny: boolean;
-}) {
-  const { label, state, disabled, width, height, onPress, isTiny } = props;
-
-  const backgroundColor =
-    state === 'correct'
-      ? 'rgba(40,190,90,0.95)'
-      : state === 'wrong'
-      ? 'rgba(220,60,60,0.95)'
-      : 'rgba(190,140,255,0.92)';
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        {
-          width,
-          height,
-          borderRadius: 14,
-          backgroundColor,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: disabled ? 0.92 : pressed ? 0.88 : 1,
-          transform: [{ scale: pressed ? 0.985 : 1 }],
-        },
-      ]}
-    >
-      <Text style={{ color: '#1A0F00', fontWeight: '900', fontSize: isTiny ? 16 : 18 }}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: '#000' },
-  safe: { flex: 1 },
+  background: { flex: 1, backgroundColor: '#000' },
+  safeArea: { flex: 1 },
 
   topBar: {
     flexDirection: 'row',
@@ -857,13 +925,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  exitBtns: {
+  exitButtonsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
   },
 
-  exitBtn: {
+  exitButton: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.12)',
     borderRadius: 12,
@@ -873,7 +941,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.18)',
   },
 
-  exitBtnRed: {
+  exitButtonDanger: {
     flex: 1,
     backgroundColor: 'rgba(220,60,60,0.85)',
     borderRadius: 12,
@@ -881,7 +949,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  exitBtnText: {
+  exitButtonText: {
     color: '#fff',
     fontWeight: '900',
   },
@@ -902,7 +970,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  resultSub: {
+  resultSubtitle: {
     marginTop: 6,
     color: 'rgba(255,255,255,0.86)',
     fontWeight: '700',
@@ -920,19 +988,19 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
 
-  btnContainer: {
+  resultButtonContainer: {
     alignItems: 'stretch',
     justifyContent: 'center',
   },
 
-  btnCenterFill: {
+  resultButtonCenterFill: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingBottom: Platform.OS === 'android' ? 1 : 0,
   },
 
-  btnText: {
+  resultButtonText: {
     color: '#1A0F00',
     fontWeight: '900',
     fontSize: 18,
