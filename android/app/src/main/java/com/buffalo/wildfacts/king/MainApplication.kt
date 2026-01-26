@@ -1,4 +1,4 @@
-package com.buffalowildfactsking
+package com.buffalo.wildfacts.king
 
 import android.app.Application
 import com.facebook.react.PackageList
