@@ -67,7 +67,7 @@ export default function SettingsScreen({ navigation }: Props) {
 
   const aboutText = useMemo(
     () =>
-      `Buffalo WildFacts King is a simple True or False quiz app focused on animal facts.
+      `BUFtaIlos: Fact King is a simple True or False quiz app focused on animal facts.
 
 Each round gives you 10 random statements, and your goal is to choose the correct answer before you run out of lives.
 
@@ -78,7 +78,7 @@ Earn coins for correct answers, unlock new animal skins, and collect achievement
   const onShare = async () => {
     try {
       await Share.share({
-        message: 'Buffalo WildFacts King — a quick True/False animal facts quiz.',
+        message: 'BUFtaIlos: Fact King — a quick True/False animal facts quiz.',
       });
     } catch {}
   };
