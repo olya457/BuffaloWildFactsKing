@@ -1,4 +1,4 @@
-package com.buffalo.wildfacts.king
+package com.animalfactsquest
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

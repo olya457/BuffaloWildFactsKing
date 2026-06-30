@@ -1,4 +1,4 @@
-package com.buffalo.wildfacts.king
+package com.animalfactsquest
 
 import android.app.Application
 import com.facebook.react.PackageList
