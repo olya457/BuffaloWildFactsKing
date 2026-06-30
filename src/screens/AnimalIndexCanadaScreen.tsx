@@ -9,6 +9,7 @@ import {
   ScrollView,
   SafeAreaView,
   Dimensions,
+  Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -701,7 +702,7 @@ const styles = StyleSheet.create({
   topBar: {
     width: CONTENT_W,
     paddingHorizontal: isSmall ? 10 : 14,
-    paddingTop: 8,
+    paddingTop: Platform.OS === 'android' ? 28 : 8,
     paddingBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
