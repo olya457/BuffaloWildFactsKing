@@ -31,9 +31,10 @@ export default function MenuScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
 
   const isSmall = height < 700 || width < 360;
-  const logoW = clamp(width * 0.78, 280, 440);
-  const logoH = Math.round(logoW * 0.84);
-  const btnW = clamp(width * (isSmall ? 0.100 : 0.98), 310, 420);
+  const logoW = clamp(width * 0.48, 280, 440);
+  const logoH = Math.round(logoW * 0.54);
+
+  const btnW = clamp(width * (isSmall ? 0.90 : 0.98), 310, 420);
   const btnH = Math.round(btnW * (isSmall ? 0.265 : 0.25));
   const gap = isSmall ? 10 : 12;
 
@@ -43,12 +44,14 @@ export default function MenuScreen({ navigation }: Props) {
   const items: BtnItem[] = useMemo(
     () => [
       { key: 'play', label: 'Play', onPress: () => navigation.navigate('GamePlay') },
+      { key: 'index', label: 'Animal Index', onPress: () => navigation.navigate('AnimalIndexCanada') },
       { key: 'skins', label: 'Skins', onPress: () => navigation.navigate('Skins') },
       { key: 'ach', label: 'Achievements', onPress: () => navigation.navigate('Achievements') },
       { key: 'set', label: 'Settings', onPress: () => navigation.navigate('Settings') },
     ],
     [navigation]
   );
+
   const logoFade = useRef(new Animated.Value(0)).current;
   const logoY = useRef(new Animated.Value(14)).current;
   const logoScale = useRef(new Animated.Value(0.96)).current;
@@ -119,10 +122,7 @@ export default function MenuScreen({ navigation }: Props) {
               });
 
               return (
-                <Animated.View
-                  key={it.key}
-                  style={{ opacity, transform: [{ translateY }, { scale }] }}
-                >
+                <Animated.View key={it.key} style={{ opacity, transform: [{ translateY }, { scale }] }}>
                   <Pressable
                     onPress={it.onPress}
                     style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.988 : 1 }] }]}
@@ -134,10 +134,7 @@ export default function MenuScreen({ navigation }: Props) {
                       style={[styles.btnFrame, { width: btnW, height: btnH }]}
                     >
                       <Text
-                        style={[
-                          styles.btnText,
-                          { fontSize: isSmall ? 18 : 20 },
-                        ]}
+                        style={[styles.btnText, { fontSize: isSmall ? 18 : 20 }]}
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.85}
@@ -195,6 +192,5 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
     paddingHorizontal: 12,
-
   },
 });

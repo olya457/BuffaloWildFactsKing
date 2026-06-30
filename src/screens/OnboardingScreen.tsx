@@ -65,7 +65,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     () => [
       {
         id: '1',
-        title: 'Welcome to BUFtaIlos:\n Fact King',
+        title: 'Welcome to Animal\nFacts Quest',
         body: 'Quick True or False questions\nabout animals.\nLearn something new in\nminutes.',
         hero: ONB_1,
         cta: 'Next',

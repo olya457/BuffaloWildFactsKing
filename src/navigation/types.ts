@@ -6,4 +6,5 @@ export type RootStackParamList = {
   GamePlay: undefined;
   Skins: undefined;
   Achievements: undefined;
+   AnimalIndexCanada: undefined;
 };
